@@ -20,6 +20,19 @@ No network is trained. Base-search hyperparameters are tuned on training volumes
 | Leave-one-session-out (7 sessions) | RL agent (Zhang et al., in prep.) | 0.730 | 0.594 |
 | | **Line search + verified stop (strict)** | **0.864** | **0.626** |
 
+
+### Plug-in result: the same stop rule on MAPFoSt
+| Split | Method | 50 steps | 25 steps | Mean steps (cap 50 / 25) |
+|---|---|---|---|---|
+| 5-fold | MAPFoSt (paper 0.074) | 0.069 | 0.069 | ~8 |
+| 5-fold | RL agent (Zhang et al., in prep.) | 0.805 | 0.661 | 22.6 |
+| 5-fold | **MAPFoSt + verified stop (strict)** | **0.829** | **0.720** | 23.8 / 20.9 |
+| Session | RL agent (Zhang et al., in prep.) | 0.730 | 0.594 | - |
+| Session | **MAPFoSt + verified stop (strict)** | **0.769** | **0.625** | 25.3 / 20.9 |
+
+The unchanged stop rule turns MAPFoSt (fast but rarely exact) into a coarse-to-fine controller that beats the RL agent at both budgets with a similar number of steps. MAPFoSt's calibration is fitted on training volumes, so it degrades more on unseen sessions than line search + verified stop.
+Run: `python -m pip install "mapfost>=4.3" requests scikit-image && python -m baselines.mapfost_tables && python scripts/run_baselines.py --methods mapfost mapfost_verified_strict`
+
 Our baseline runs reproduce the published line search (0.787 vs 0.788) and hill climbing (0.709 vs 0.708) numbers. RL numbers are cited from Zhang et al., in preparation, with permission. Raw per-fold results are in `results/`; confidence intervals and paired tests in `results/stats_summary.md`. Tuning on the training volumes picked the same setting in all 12 folds, so the method does not depend on which volumes it is tuned on.
 
 ## Reproduce

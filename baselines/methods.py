@@ -465,3 +465,22 @@ METHODS["hill_climb_verified_strict"] = dict(
     grid=[dict(g, v_strict=True) for g in METHODS["hill_climb_verified"]["grid"]],
     label="Greedy hill climbing + verified stop (strict step accounting)",
 )
+
+
+# Generality test: plug the verified stop (strict) into other baselines
+_PLUGIN_BASES = ("coordinate_sweep", "nelder_mead", "gpr_exploit", "ong1997", "random_sampling", "mapfost")
+
+
+def _with_verify(g):
+    return dict(g, v_measures=("polar_total", "polar_total"), v_budget_stop=True, v_strict=True)
+
+
+for _base in _PLUGIN_BASES:
+    _spec = METHODS[_base]
+    _new = dict(_spec, fn=_verified.make_verified(_spec["fn"]), paper=False,
+                label=_spec["label"] + " + verified stop (strict)")
+    if _spec.get("fit"):
+        _new["fit"] = (lambda f: (lambda train: [_with_verify(g) for g in f(train)]))(_spec["fit"])
+    else:
+        _new["grid"] = [_with_verify(g) for g in _spec["grid"]]
+    METHODS[_base + "_verified_strict"] = _new
