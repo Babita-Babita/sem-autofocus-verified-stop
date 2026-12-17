@@ -108,10 +108,27 @@ def v1() -> Bench:
     )
 
 
+def v1_session() -> Bench:
+    """Same benchmark, leave-one-session-out folds (configs/folds_session.json)."""
+    b = v1()
+    return Bench(
+        name="v1_session",
+        dataset=b.dataset,
+        plan_path=REPO / "configs/folds_session.json",
+        root=REPO / "outputs/baselines_session",
+        feature_tables=b.feature_tables,
+        oob_tables=b.oob_tables,
+        accounting=b.accounting,
+        area_margin=b.area_margin,
+    )
+
+
 def get(name: str) -> Bench:
     if name == "v1":
         return v1()
-    raise ValueError(f"unknown benchmark {name!r}; expected 'v1'")
+    if name == "v1_session":
+        return v1_session()
+    raise ValueError(f"unknown benchmark {name!r}; expected 'v1' or 'v1_session'")
 
 
 def active() -> Bench:

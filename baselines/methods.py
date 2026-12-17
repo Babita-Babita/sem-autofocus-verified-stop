@@ -417,3 +417,51 @@ METHODS["imitation_dagger_aug"] = dict(
     label="Imitation (DAgger) + augmentation",
     ref="DAgger trained with synthetic volume blending and log-contrast/jitter augmentation",
 )
+
+# --------------------------------------------------------------------------- #
+# Neighbour-verified stopping (hackathon addition, training-free)
+# --------------------------------------------------------------------------- #
+from . import verified as _verified  # noqa: E402
+
+for _base, _label in (("quadratic_line_search", "Quadratic line search"), ("hill_climb", "Greedy hill climbing")):
+    _spec = METHODS[_base]
+    METHODS[_base + "_verified"] = dict(
+        fn=_verified.make_verified(_spec["fn"]),
+        grid=[dict(g, v_measures=(g.get("measure", "polar_total"), "polar_total"), v_budget_stop=True) for g in _spec["grid"]],
+        paper=False,
+        label=_label + " + verified stop",
+        ref="Neighbour-checked stop with rank-sum sharpness (this work)",
+    )
+
+# Ablation: verified stop without the budget-aware stop
+METHODS["quadratic_line_search_verified_nobudget"] = dict(
+    METHODS["quadratic_line_search_verified"],
+    grid=[dict(g, v_budget_stop=False) for g in METHODS["quadratic_line_search_verified"]["grid"]],
+    label="Quadratic line search + verified stop (no budget stop)",
+)
+# Ablation: budget-aware stop only (no neighbour check)
+def _budget_stop_only(base_fn):
+    def fn(ep, p, rng):
+        bp = {k: v for k, v in p.items() if not k.startswith("v_")}
+        try:
+            return base_fn(ep, bp, rng)
+        except OutOfFrames:
+            return _verified.best_seen(ep, p)
+    return fn
+METHODS["quadratic_line_search_budgetstop"] = dict(
+    METHODS["quadratic_line_search_verified"],
+    fn=_budget_stop_only(METHODS["quadratic_line_search"]["fn"]),
+    label="Quadratic line search + budget stop only",
+)
+
+# Strict accounting: one step is charged to return to the best image (no free "teleport")
+METHODS["quadratic_line_search_verified_strict"] = dict(
+    METHODS["quadratic_line_search_verified"],
+    grid=[dict(g, v_strict=True) for g in METHODS["quadratic_line_search_verified"]["grid"]],
+    label="Quadratic line search + verified stop (strict step accounting)",
+)
+METHODS["hill_climb_verified_strict"] = dict(
+    METHODS["hill_climb_verified"],
+    grid=[dict(g, v_strict=True) for g in METHODS["hill_climb_verified"]["grid"]],
+    label="Greedy hill climbing + verified stop (strict step accounting)",
+)
