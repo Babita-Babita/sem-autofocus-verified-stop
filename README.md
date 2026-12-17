@@ -33,6 +33,19 @@ No network is trained. Base-search hyperparameters are tuned on training volumes
 The unchanged stop rule turns MAPFoSt (fast but rarely exact) into a coarse-to-fine controller that beats the RL agent at both budgets with a similar number of steps. MAPFoSt's calibration is fitted on training volumes, so it degrades more on unseen sessions than line search + verified stop.
 Run: `python -m pip install "mapfost>=4.3" requests scikit-image && python -m baselines.mapfost_tables && python scripts/run_baselines.py --methods mapfost mapfost_verified_strict`
 
+
+### Plug-in test across all six methods (5-fold CV)
+| Base method | 50 steps: before -> after | 25 steps: before -> after |
+|---|---|---|
+| Quadratic line search | 0.787 -> **0.869** | 0.128 -> **0.657** |
+| MAPFoSt | 0.069 -> **0.829** | 0.069 -> **0.720** |
+| Random sampling | 0.087 -> **0.771** | 0.018 -> **0.306** |
+| Greedy hill climbing | 0.709 -> **0.761** | 0.096 -> **0.210** |
+| Coordinate sweep | 0.374 -> **0.730** | 0.144 -> **0.283** |
+| Nelder-Mead | 0.372 -> **0.546** | 0.083 -> **0.313** |
+
+The unchanged stop rule improves every method at both budgets (12 of 12). Even random sampling rises from 0.087 to 0.771: the stopping decision, not the search, is the bottleneck. Baseline numbers match the preprint to within 0.005.
+
 Our baseline runs reproduce the published line search (0.787 vs 0.788) and hill climbing (0.709 vs 0.708) numbers. RL numbers are cited from Zhang et al., in preparation, with permission. Raw per-fold results are in `results/`; confidence intervals and paired tests in `results/stats_summary.md`. Tuning on the training volumes picked the same setting in all 12 folds, so the method does not depend on which volumes it is tuned on.
 
 ## Reproduce
