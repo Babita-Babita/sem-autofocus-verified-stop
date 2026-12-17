@@ -1,3 +1,42 @@
+# Check before you stop: training-free verified stopping for SEM autofocus & autostigmation
+
+**Microscopy Hackathon 3 - Challenge 3.25** · Team: **Babita** and **Shubham Garg** (University of Tennessee, Knoxville)
+
+Built on [SEM-FASTGym](https://github.com/zzy-kevin/SEM-FASTGym) by Kevin Zhang et al. (MIT License). Dataset: [DOI 10.5281/zenodo.25042491](https://doi.org/10.5281/zenodo.25042491).
+
+## Idea
+Controllers usually end *next to* the expert optimum, or run out of steps, rather than getting lost. We add two training-free rules to a classical line search:
+1. **Verified stop** - before stopping, image the 6 neighbouring settings; stop only if the current one is the sharpest (rank-sum of two sharpness measures); otherwise move and check again.
+2. **Budget-aware stop** - if the step budget is about to run out, stop at the sharpest setting already imaged (strict mode charges one step to go back).
+
+No network is trained. Base-search hyperparameters are tuned on training volumes only, using the repository's own benchmark harness and step accounting.
+
+## Results (exact-optimum success)
+| Split | Method | 50 steps | 25 steps |
+|---|---|---|---|
+| 5-fold CV (40 held-out volumes) | Quadratic line search | 0.787 | 0.128 |
+| | RL agent (Zhang et al., in prep.) | 0.805 | 0.661 |
+| | **Line search + verified stop (strict)** | **0.869** | 0.657 |
+| Leave-one-session-out (7 sessions) | RL agent (Zhang et al., in prep.) | 0.730 | 0.594 |
+| | **Line search + verified stop (strict)** | **0.864** | **0.626** |
+
+Our baseline runs reproduce the published line search (0.787 vs 0.788) and hill climbing (0.709 vs 0.708) numbers. RL numbers are cited from Zhang et al., in preparation, with permission. Raw per-fold results are in `results/`.
+
+## Reproduce
+```bash
+pip install -e . scikit-learn pytest
+python scripts/download_dataset.py
+bash scripts/run_verified.sh                       # 5-fold CV, caps 50 and 25
+python scripts/make_session_folds.py sessions.csv
+mkdir -p outputs/baselines_session && for d in tables tables_open frames_open; do ln -sfn ../baselines/$d outputs/baselines_session/$d; done
+BENCH=v1_session bash scripts/run_verified.sh      # leave-one-session-out
+```
+New code: `baselines/verified.py`, additions at the end of `baselines/methods.py`, `scripts/run_verified.sh`, `scripts/summarize_verified.py`, `scripts/make_session_folds.py`.
+
+---
+
+# Original SEM-FASTGym README
+
 # SEM-FASTGym
 
 [![Dataset DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25042491.svg)](https://doi.org/10.5281/zenodo.25042491)
