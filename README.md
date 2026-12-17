@@ -6,7 +6,7 @@ Built on [SEM-FASTGym](https://github.com/zzy-kevin/SEM-FASTGym) by Kevin Zhang 
 
 ## Idea
 Controllers usually end *next to* the expert optimum, or run out of steps, rather than getting lost. We add two training-free rules to a classical line search:
-1. **Verified stop** - before stopping, image the 6 neighbouring settings; stop only if the current one is the sharpest (rank-sum of two sharpness measures); otherwise move and check again.
+1. **Verified stop** - before stopping, image the 6 neighbouring settings; stop only if the current one is the sharpest (mid-frequency Fourier energy); otherwise move and check again.
 2. **Budget-aware stop** - if the step budget is about to run out, stop at the sharpest setting already imaged (strict mode charges one step to go back).
 
 No network is trained. Base-search hyperparameters are tuned on training volumes only, using the repository's own benchmark harness and step accounting.
@@ -20,7 +20,7 @@ No network is trained. Base-search hyperparameters are tuned on training volumes
 | Leave-one-session-out (7 sessions) | RL agent (Zhang et al., in prep.) | 0.730 | 0.594 |
 | | **Line search + verified stop (strict)** | **0.864** | **0.626** |
 
-Our baseline runs reproduce the published line search (0.787 vs 0.788) and hill climbing (0.709 vs 0.708) numbers. RL numbers are cited from Zhang et al., in preparation, with permission. Raw per-fold results are in `results/`.
+Our baseline runs reproduce the published line search (0.787 vs 0.788) and hill climbing (0.709 vs 0.708) numbers. RL numbers are cited from Zhang et al., in preparation, with permission. Raw per-fold results are in `results/`; confidence intervals and paired tests in `results/stats_summary.md`. Tuning on the training volumes picked the same setting in all 12 folds, so the method does not depend on which volumes it is tuned on.
 
 ## Reproduce
 ```bash
