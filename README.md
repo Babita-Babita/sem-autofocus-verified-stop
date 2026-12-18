@@ -1,6 +1,6 @@
 # Check before you stop: training-free verified stopping for SEM autofocus & autostigmation
 
-**Microscopy Hackathon 3 - Challenge 3.25** · Team: **Babita** and **Shubham Garg** (University of Tennessee, Knoxville and university of Miami)
+**Microscopy Hackathon 3 - Challenge 3.25** · Team: **Babita** and **Shubham Garg** (University of Tennessee, Knoxville and University of Miami)
 
 Built on [SEM-FASTGym](https://github.com/zzy-kevin/SEM-FASTGym) by Kevin Zhang et al. (MIT License). Dataset: [DOI 10.5281/zenodo.25042491](https://doi.org/10.5281/zenodo.25042491).
 
