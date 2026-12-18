@@ -112,6 +112,52 @@ def _travel(ep, p, answer):
     return answer
 
 
+FOCUS_FIRST = [(0, -1), (0, 1), (1, -1), (1, 1), (2, -1), (2, 1)]
+
+
+def verify_adaptive(ep, p, pos):
+    """Adaptive verified stop: check focus neighbours first, move greedily to the first
+    sharper neighbour, and stop early when the current setpoint beats both focus
+    neighbours by a relative margin >= v_tau (v_tau selected on training volumes;
+    v_tau = inf means always check all six neighbours)."""
+    m = _measures(p)[0]
+    tau = float(p.get("v_tau", float("inf")))
+    pos = ep.clip(pos)
+    centres = set()
+
+    def val(k):
+        if k not in ep.seen:
+            ep.acquire(k)
+        return _seen_value(ep, m, k)
+
+    for _ in range(int(p.get("v_rounds", 30))):
+        try:
+            v0 = val(pos)
+            margins, moved = [], False
+            for i, (axis, sign) in enumerate(FOCUS_FIRST):
+                q = list(pos); q[axis] += sign; q = tuple(q)
+                if not ep.in_area(q):
+                    continue
+                vq = val(q)
+                if vq > v0:
+                    if q in centres:
+                        return best_seen(ep, p)
+                    centres.add(pos)
+                    pos = ep.move(q)
+                    moved = True
+                    break
+                margins.append((v0 - vq) / (abs(v0) + 1e-12))
+                if i == 1 and len(margins) == 2 and min(margins) >= tau:
+                    return pos
+            if not moved:
+                return pos
+        except OutOfFrames:
+            if p.get("v_budget_stop", True):
+                return best_seen(ep, p)
+            raise
+    return pos
+
+
 def make_verified(base_fn):
     """Wrap a baseline with neighbour-verified stopping (v_strict=True charges the trip back)."""
 
@@ -126,7 +172,8 @@ def make_verified(base_fn):
                 return _travel(ep, p, best_seen(ep, p))
             raise
         try:
-            return _travel(ep, p, verify_and_finish(ep, p, pos))
+            finish = verify_adaptive if p.get("v_adaptive") else verify_and_finish
+            return _travel(ep, p, finish(ep, p, pos))
         except OutOfFrames:
             return _travel(ep, p, best_seen(ep, p))
 

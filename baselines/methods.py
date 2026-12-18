@@ -484,3 +484,17 @@ for _base in _PLUGIN_BASES:
     else:
         _new["grid"] = [_with_verify(g) for g in _spec["grid"]]
     METHODS[_base + "_verified_strict"] = _new
+
+
+# Adaptive verified stop: focus-first, greedy, early stop with margin threshold tau selected on training volumes
+V_TAUS = (0.0, 0.002, 0.005, 0.01, 0.02, 0.05, float("inf"))
+for _base in ("quadratic_line_search", "mapfost"):
+    _spec = METHODS[_base]
+    _ad = lambda g, t: dict(g, v_measures=("polar_total", "polar_total"), v_budget_stop=True, v_strict=True, v_adaptive=True, v_tau=t)
+    _new = dict(_spec, fn=_verified.make_verified(_spec["fn"]), paper=False,
+                label=_spec["label"] + " + adaptive verified stop (strict)")
+    if _spec.get("fit"):
+        _new["fit"] = (lambda f: (lambda train: [_ad(g, t) for g in f(train) for t in V_TAUS]))(_spec["fit"])
+    else:
+        _new["grid"] = [_ad(g, t) for g in _spec["grid"] for t in V_TAUS]
+    METHODS[_base + "_adaptive_strict"] = _new

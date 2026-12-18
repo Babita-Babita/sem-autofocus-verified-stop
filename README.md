@@ -46,6 +46,16 @@ Run: `python -m pip install "mapfost>=4.3" requests scikit-image && python -m ba
 
 The unchanged stop rule improves every method at both budgets (12 of 12). Even random sampling rises from 0.087 to 0.771: the stopping decision, not the search, is the bottleneck. Baseline numbers match the preprint to within 0.005.
 
+
+### Extension: adaptive verified stop (focus neighbours first, early stop with a margin selected on training volumes)
+| Method (5-fold, strict) | 50 steps | Mean steps | 25 steps | Mean steps |
+|---|---|---|---|---|
+| RL agent (Zhang et al., in prep.) | 0.805 | 22.6 | 0.661 | - |
+| MAPFoSt + verified stop | 0.829 | 23.8 | 0.720 | 20.9 |
+| **MAPFoSt + adaptive verified stop** | 0.798 | **21.8** | **0.748** | **18.7** |
+
+At 25 steps this is our best controller: higher success than the RL agent with about 4 fewer images. No gain on line search, so reported for MAPFoSt only.
+
 Our baseline runs reproduce the published line search (0.787 vs 0.788) and hill climbing (0.709 vs 0.708) numbers. RL numbers are cited from Zhang et al., in preparation, with permission. Raw per-fold results are in `results/`; confidence intervals and paired tests in `results/stats_summary.md`. Tuning on the training volumes picked the same setting in all 12 folds, so the method does not depend on which volumes it is tuned on.
 
 ## Reproduce
