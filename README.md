@@ -26,7 +26,7 @@ No network is trained. Base-search hyperparameters are tuned on training volumes
 |---|---|---|---|---|
 | 5-fold | MAPFoSt (paper 0.074) | 0.069 | 0.069 | ~8 |
 | 5-fold | RL agent (Zhang et al., in prep.) | 0.805 | 0.661 | 22.6 |
-| 5-fold | **MAPFoSt + verified stop (strict)** | **0.829** | **0.720** | 23.8 / 20.9 |
+| 5-fold | **MAPFoSt + verified stop (strict)** | **0.829** | **0.720** | 24.7 / 20.9 |
 | Session | RL agent (Zhang et al., in prep.) | 0.730 | 0.594 | - |
 | Session | **MAPFoSt + verified stop (strict)** | **0.769** | **0.625** | 25.3 / 20.9 |
 
@@ -51,8 +51,8 @@ The unchanged stop rule improves every method at both budgets (12 of 12). Even r
 | Method (5-fold, strict) | 50 steps | Mean steps | 25 steps | Mean steps |
 |---|---|---|---|---|
 | RL agent (Zhang et al., in prep.) | 0.805 | 22.6 | 0.661 | - |
-| MAPFoSt + verified stop | 0.829 | 23.8 | 0.720 | 20.9 |
-| **MAPFoSt + adaptive verified stop** | 0.798 | **21.8** | **0.748** | **18.7** |
+| MAPFoSt + verified stop | 0.829 | 24.7 | 0.720 | 20.9 |
+| **MAPFoSt + adaptive verified stop** | 0.797 | **21.8** | **0.748** | **18.7** |
 
 At 25 steps this is our best controller: higher success than the RL agent with about 4 fewer images. No gain on line search, so reported for MAPFoSt only.
 
