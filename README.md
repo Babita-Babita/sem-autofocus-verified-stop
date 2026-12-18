@@ -4,6 +4,20 @@
 
 Built on [SEM-FASTGym](https://github.com/zzy-kevin/SEM-FASTGym) by Kevin Zhang et al. (MIT License). Dataset: [DOI 10.5281/zenodo.25042491](https://doi.org/10.5281/zenodo.25042491).
 
+
+![Line search stops one step off; the verified stop checks the neighbours and lands on the optimum (real SEM-FASTGym micrographs)](results/figures/episode_vol_02.gif)
+
+## What we added
+| File | What it does |
+|---|---|
+| `baselines/verified.py` | Verified stop, adaptive verified stop and budget-aware stop, with strict step accounting |
+| `baselines/methods.py` (end of file) | Registers our variants, ablations and plug-in versions of other baselines |
+| `scripts/run_verified.sh`, `scripts/summarize_verified.py` | One-command experiments and result tables |
+| `scripts/make_session_folds.py`, `configs/folds_session.json` | Leave-one-session-out split matching the preprint |
+| `scripts/stats_verified.py`, `results/stats_summary.md` | Bootstrap 95% CIs and paired Wilcoxon tests |
+| `scripts/animate_episode.py`, `scripts/make_figures.py`, `results/figures/` | Episode animation and figures |
+| `results/` | All per-fold results (selected settings and success curves) |
+
 ## Idea
 Controllers usually end *next to* the expert optimum, or run out of steps, rather than getting lost. We add two training-free rules to a classical line search:
 1. **Verified stop** - before stopping, image the 6 neighbouring settings; stop only if the current one is the sharpest (mid-frequency Fourier energy); otherwise move and check again.
@@ -55,6 +69,10 @@ The unchanged stop rule improves every method at both budgets (12 of 12). Even r
 | **MAPFoSt + adaptive verified stop** | 0.797 | **21.8** | **0.748** | **18.7** |
 
 At 25 steps this is our best controller: higher success than the RL agent with about 4 fewer images. No gain on line search, so reported for MAPFoSt only.
+
+
+![Success vs step budget](results/figures/fig1_success_vs_budget.png)
+![Leave-one-session-out](results/figures/fig2_session_split.png)
 
 Our baseline runs reproduce the published line search (0.787 vs 0.788) and hill climbing (0.709 vs 0.708) numbers. RL numbers are cited from Zhang et al., in preparation, with permission. Raw per-fold results are in `results/`; confidence intervals and paired tests in `results/stats_summary.md`. Tuning on the training volumes picked the same setting in all 12 folds, so the method does not depend on which volumes it is tuned on.
 
